@@ -22,6 +22,7 @@
  */
 
 #include <TFT_eSPI.h>
+#include <Wire.h>
 #include <CST820.h>
 #include <CST820_Helper.h>
 
@@ -38,6 +39,12 @@
  *
  * Must match the TFT_eSPI rotation value.
  */
+
+/**
+ * @brief Dedicated I2C bus instance for the CST820 touch controller.
+ */
+TwoWire TouchWire(0);
+
 static constexpr uint8_t kRotation = 1;
 
 /**
@@ -64,6 +71,7 @@ CST820Helper touchHelper(touch);
  *
  * Initializes:
  * - Serial output
+ * - Dedicated touch I2C bus
  * - CST820 touch controller
  * - TFT display
  * - Optional calibration and gesture thresholds
@@ -73,8 +81,9 @@ void setup()
     Serial.begin(115200);
     delay(1000);
 
-    // Initialize touch controller
-    touch.begin();
+    // Initialize dedicated touch I2C bus and bind CST820 to it
+    TouchWire.begin(I2C_SDA, I2C_SCL, 400000);
+    touch.begin(&TouchWire);
     delay(200);
 
     // Initialize display
